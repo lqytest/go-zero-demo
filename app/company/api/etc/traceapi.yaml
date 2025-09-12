@@ -1,0 +1,10 @@
+Name: traceapi
+Host: 0.0.0.0
+Port: 1001
+
+
+Datasource: root:root@tcp(127.0.0.1:3306)/shangmatong?charset=utf8mb4&parseTime=True&loc=Local
+
+#Redis:
+#  Address: 127.0.0.1:6379
+#  Pass: ""

@@ -1,0 +1,95 @@
+syntax = "v1"
+
+info (
+	title:   "食品溯源码API"
+	desc:    "广东省重点领域食品溯源码管理接口"
+	version: "1.0"
+)
+
+service traceapi {
+	@handler GenerateTraceCodeHandler
+	post /api/trace/code (GenerateTraceCodeReq) returns (GenerateTraceCodeResp)
+
+	@handler QueryTraceCodeHandler
+	get /api/trace/code (QueryTraceCodeReq) returns (QueryTraceCodeResp)
+
+	@handler AuditTraceCodeHandler
+	post /api/trace/code/audit (AuditTraceCodeReq) returns (AuditTraceCodeResp)
+
+	@handler UpdateCodeStatusHandler
+	put /api/trace/code/status (UpdateCodeStatusReq) returns (UpdateCodeStatusResp)
+
+	@handler HandleFileUpload
+	get /api/trace/code/upload (HandleFileUploadReq) returns (HandleFileUploadResp)
+}
+
+type (
+	// 生成溯源码请求
+	GenerateTraceCodeReq {
+		EnterpriseId   int64  `json:"enterpriseId" validate:"required"` // 企业ID
+		ProductName    string `json:"productName" validate:"required,min=1,max=200"` // 产品名称
+		ProductionDate string `json:"productionDate" validate:"required,date"` // 生产日期（YYYY-MM-DD）
+		ExpiryDate     string `json:"expiryDate" validate:"date"` // 保质期（YYYY-MM-DD，可选）
+		CategoryCodeId int64  `json:"categoryCodeId" validate:"required"` // 品类码ID
+		LandCodeId     int64  `json:"landCodeId" validate:"required"` // 土地码ID
+		BatchCodeId    int64  `json:"batchCodeId" validate:"required"` // 批次码ID
+		BoxCodeId      int64  `json:"boxCodeId"` // 箱码ID（可选）
+		DocumentCodeId int64  `json:"documentCodeId"` // 单据码ID（可选）
+	}
+	GenerateTraceCodeResp {
+		TraceCode string `json:"traceCode"` // 生成的溯源码
+		CodeId    int64  `json:"codeId"` // 溯源码ID
+		Status    int8   `json:"status"` // 状态（0-待审核）
+	}
+	// 查询溯源码请求
+	QueryTraceCodeReq {
+		TraceCode string `json:"traceCode" validate:"required"` // 溯源码
+	}
+	QueryTraceCodeResp {
+		TraceCode      string     `json:"traceCode"` // 溯源码
+		ProductName    string     `json:"productName"` // 产品名称
+		Enterprise     Enterprise `json:"enterprise"`
+		ProductionDate string     `json:"productionDate"` // 生产日期
+		ExpiryDate     string     `json:"expiryDate"` // 保质期
+		Status         int8       `json:"status"` // 状态（1-绿，2-黄，3-红）
+		RiskReason     string     `json:"riskReason,omitempty"` // 风险原因
+		Codes          Codes      `json:"codes"`
+	}
+	Enterprise {
+		Name        string `json:"name"` // 企业名称
+		UnifiedCode string `json:"unifiedCode"` // 统一社会信用代码
+	}
+	Codes {
+		CategoryCode string `json:"categoryCode"` // 品类码
+		LandCode     string `json:"landCode"` // 土地码
+		BatchCode    string `json:"batchCode"` // 批次码
+	}
+	// 生码审核请求
+	AuditTraceCodeReq {
+		TraceCodeId  int64  `json:"traceCodeId" validate:"required"` // 溯源码ID
+		AuditUserId  int64  `json:"auditUserId" validate:"required"` // 审核人员ID
+		AuditStatus  int8   `json:"auditStatus" validate:"required,oneof=1 2"` // 审核状态（1-通过，2-驳回）
+		AuditOpinion string `json:"auditOpinion"` // 审核意见
+	}
+	AuditTraceCodeResp {
+		Success bool `json:"success"` // 是否成功
+	}
+	// 更新溯源码状态（风险预警）
+	UpdateCodeStatusReq {
+		TraceCode  string `json:"traceCode" validate:"required"` // 溯源码
+		Status     int8   `json:"status" validate:"required,oneof=2 3"` // 目标状态（2-黄，3-红）
+		RiskReason string `json:"riskReason" validate:"required"` // 风险原因
+	}
+	UpdateCodeStatusResp {
+		Success bool `json:"success"` // 是否成功
+	}
+	HandleFileUploadReq {
+		File     string `json:"file" validate:"required"` // 文件
+		userID   int64  `json:"userID" validate:"required"` // 用户ID
+		fileType string `json:"fileType" validate:"required"` // 文件类型
+	}
+	HandleFileUploadResp {
+		UploadedFile string `json:"uploadedFile"` // 上传的文件名
+	}
+)
+

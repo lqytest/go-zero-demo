@@ -1,0 +1,21 @@
+CREATE TABLE `trace_code` (
+                              `id` bigint UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键ID',
+                              `trace_code` varchar(100) NOT NULL COMMENT '溯源码（唯一，格式：MA前缀+品类码+土地码+批次码）',
+                              `enterprise_id` bigint UNSIGNED NOT NULL COMMENT '关联企业ID',
+                              `category_code_id` bigint UNSIGNED NOT NULL COMMENT '关联品类码ID',
+                              `land_code_id` bigint UNSIGNED NOT NULL COMMENT '关联土地码ID',
+                              `batch_code_id` bigint UNSIGNED NOT NULL COMMENT '关联批次码ID',
+                              `box_code_id` bigint UNSIGNED DEFAULT NULL COMMENT '关联箱码ID（可选）',
+                              `document_code_id` bigint UNSIGNED DEFAULT NULL COMMENT '关联单据码ID（可选）',
+                              `product_name` varchar(200) NOT NULL COMMENT '产品名称',
+                              `production_date` date NOT NULL COMMENT '生产日期',
+                              `expiry_date` date DEFAULT NULL COMMENT '保质期',
+                              `status` tinyint NOT NULL DEFAULT '0' COMMENT '状态：0-待审核，1-绿码（正常），2-黄码（风险），3-红码（禁用）',
+                              `risk_reason` varchar(500) DEFAULT NULL COMMENT '风险原因（黄/红码时填写）',
+                              `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                              `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                              PRIMARY KEY (`id`),
+                              UNIQUE KEY `uk_trace_code` (`trace_code`),
+                              KEY `idx_enterprise_id` (`enterprise_id`),
+                              KEY `idx_status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='溯源码表';

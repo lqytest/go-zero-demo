@@ -1,0 +1,83 @@
+syntax = "proto3";
+
+package tracerpc;
+
+option go_package = "./tracerpc";
+
+// 溯源码RPC服务
+service TraceRpc {
+  rpc GenerateTraceCode(GenerateTraceCodeReq) returns (GenerateTraceCodeResp);
+  rpc QueryTraceCode(QueryTraceCodeReq) returns (QueryTraceCodeResp);
+  rpc AuditTraceCode(AuditTraceCodeReq) returns (AuditTraceCodeResp);
+  rpc UpdateCodeStatus(UpdateCodeStatusReq) returns (UpdateCodeStatusResp);
+}
+
+// 生成溯源码请求
+message GenerateTraceCodeReq {
+  int64 enterprise_id = 1;
+  string product_name = 2;
+  string production_date = 3;
+  string expiry_date = 4;
+  int64 category_code_id = 5;
+  int64 land_code_id = 6;
+  int64 batch_code_id = 7;
+  int64 box_code_id = 8;
+  int64 document_code_id = 9;
+}
+
+message GenerateTraceCodeResp {
+  string trace_code = 1;
+  int64 code_id = 2;
+  int32 status = 3;
+}
+
+// 查询溯源码请求
+message QueryTraceCodeReq {
+  string trace_code = 1;
+}
+
+message EnterpriseInfo {
+  string name = 1;
+  string unified_code = 2;
+}
+
+message CodesInfo {
+  string category_code = 1;
+  string land_code = 2;
+  string batch_code = 3;
+}
+
+message QueryTraceCodeResp {
+  string trace_code = 1;
+  string product_name = 2;
+  EnterpriseInfo enterprise = 3;
+  string production_date = 4;
+  string expiry_date = 5;
+  int32 status = 6;
+  string risk_reason = 7;
+  CodesInfo codes = 8;
+}
+
+// 生码审核请求
+message AuditTraceCodeReq {
+  int64 trace_code_id = 1;
+  int64 audit_user_id = 2;
+  int32 audit_status = 3;
+  string audit_opinion = 4;
+}
+
+message AuditTraceCodeResp {
+  bool success = 1;
+}
+
+// 更新溯源码状态请求
+message UpdateCodeStatusReq {
+  string trace_code = 1;
+  int32 status = 2;
+  string risk_reason = 3;
+}
+
+message UpdateCodeStatusResp {
+  bool success = 1;
+}
+
