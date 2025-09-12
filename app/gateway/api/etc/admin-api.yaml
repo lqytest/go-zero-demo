@@ -1,0 +1,5 @@
+Name: admin-api
+Host: 0.0.0.0
+Port: 8888
+Dm:
+  Datasource: dm://SYSDBA:FFDdfdf4567841@127.0.0.1:10007?schema=SYSDBA

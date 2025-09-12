@@ -1,0 +1,12 @@
+Name: admin-api
+Host: 0.0.0.0
+Port: 1001
+
+# config.yaml
+DB:
+  DataSource: "root:root@tcp(127.0.0.1:3306)/shangmatong?charset=utf8mb4"
+  DriverName: mysql # 默认值，可不写
+  Policy: "round-robin"  # 负载均衡策略：round-robin 或 random，默认 round-robin
+  Replicas:
+    - "root:root@tcp(127.0.0.1:3307)/shangmatong?charset=utf8mb4"
+    - "root:root@tcp(127.0.0.1:3308)/shangmatong?charset=utf8mb4"

@@ -1,0 +1,39 @@
+// 登录相关
+@server (
+	group: sys
+)
+service admin-api {
+	@handler UserList
+	get /api/sys/user/list (ListReq) returns (ListResp)
+
+	@handler UserCreate
+	post /api/sys/user/create (CreateReq) returns (CreatResp)
+}
+
+type (
+	ListReq {
+		Page int32 `json:"page"`
+		Size int32 `json:"size"`
+	}
+	ListResp {
+		Total int32  `json:"total"`
+		List  []User `json:"list"`
+	}
+	CreateReq {
+		UserName   string `json:"userName"`
+		Email      string `json:"email"`
+		Age        int32  `json:"age"`
+		CreateTime string `json:"create_time"`
+	}
+	CreatResp {
+		Id int32 `json:"id"`
+	}
+	User {
+		Id         int32  `json:"id"`
+		UserName   string `json:"userName"`
+		Email      string `json:"email"`
+		Age        int32  `json:"age"`
+		CreateTime string `json:"create_time"`
+	}
+)
+
